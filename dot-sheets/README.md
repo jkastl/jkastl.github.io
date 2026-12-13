@@ -44,10 +44,11 @@ Then:
    guesses wrong, click the simplified thumbnail to move that part (and everything like it that
    it touches) between subject and background. Hover the thumbnail to see which is which.
 2. **Colors.** Either
-   - **My markers**: tick the kits you own: 17 full-size FlowArt Dot-by-Letter kits and 6 Mini
-     Express pads (Snow Day, In Full Bloom, Paws and Purrs, Cozy Comforts, Nature Walk, Merry
-     Moments) are built in. Mini Express pads print a fixed letter for each color, and a page
-     made from their markers keeps those letters. Snow Day, In Full Bloom and Paws and Purrs are ticked by
+   - **My markers**: tick the kits you own: 17 full-size FlowArt Dot-by-Letter kits, the
+     Trace-By-Line kit Brunch in Bloom, and 6 Mini Express pads (Snow Day, In Full Bloom, Paws and
+     Purrs, Cozy Comforts, Nature Walk, Merry Moments) are built in. Mini Express pads print a fixed
+     letter for each color, and a page made from their markers keeps those letters. Snow Day, In
+     Full Bloom, Paws and Purrs, The North Pole, Into the Deep and Brunch in Bloom are ticked by
      default. The page
      uses the best few of their colors for this picture, or all of them. Click a color dot to drop
      one marker (dried out, lost), or add any other marker by color and name.
@@ -145,6 +146,10 @@ the sampler missed were read by eye and are marked as estimates (dashed in the p
 names are ours. Photo colors drift from real ink, and metallic inks have no single flat color, so
 treat them as close, and edit any that look off next to the real marker. The kits themselves don't
 fix a color per letter: you fill in the key on each page, which is what the key here is for.
+
+Brunch in Bloom is a Trace-By-Line kit with the same 4 double-sided markers. Its caps have no flat
+colored dot, so its colors are the middle of each cap's shading in the lifelines.com product render
+(December 2026).
 
 ## Running it
 

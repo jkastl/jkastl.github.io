@@ -9,6 +9,10 @@
  * Every full-size kit has 4 double-sided markers (8 colors). Kits don't fix which letter gets which
  * color: you fill in the key at the top of each page. 8-color pages use the letters B D F G H V X Z.
  *
+ * Brunch in Bloom is a Trace-By-Line kit, not Dot-by-Letter, but its markers are the same kind: 4
+ * double-sided, 8 colors. Its caps have no flat dot, so each hex is the middle of the cap's shading
+ * in the lifelines.com product render (December 2026).
+ *
  * Mini Express pads (sold at Target and Walmart: 15 scenes, 5 single markers) are different: every
  * page's key prints each letter next to a fixed color, so those entries carry `letter`, and a page
  * made from one pad's markers keeps the pad's own letters. Their hexes were sampled from the dotted
@@ -74,6 +78,9 @@
     { id: 'majestic-earth', name: 'Majestic Earth', metallic: true, colors: [
       c('Pale Lime', '#cbd79a'), c('Blue', '#22599e'), c('Copper', '#b86b38'), c('Gold', '#ce9b40'),
       c('Lilac', '#958ac5'), c('Green', '#388267'), c('Turquoise', '#22bee2'), c('Silver', '#c8c8d4', true)] },
+    { id: 'brunch-in-bloom', name: 'Brunch in Bloom', line: 'Trace-By-Line', colors: [
+      c('Olive', '#6e6e3f'), c('Mustard', '#925b01'), c('Blue', '#4a7dac'), c('Pink', '#cc7684'),
+      c('Navy', '#10284c'), c('Green', '#4d8a52'), c('Brown', '#784225'), c('Red', '#ca3524')] },
 
     // Mini Express pads: 5 markers each, letters fixed by the pad's key (dark colors first).
     { id: 'snow-day', name: 'Snow Day', line: 'Mini Express', colors: [

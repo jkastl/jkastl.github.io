@@ -63,6 +63,11 @@ input[type="text"] {
   box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55); pointer-events: none; border-radius: 2px;
 }
 .crop-wrap { overflow: hidden; border-radius: 6px; }
+/* Guide lines through the pointer, the full width and height of the picture, for lining up a crop.
+   White with a dark edge so they show on any photo. */
+.crop-guide { position: absolute; pointer-events: none; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55); }
+.crop-guide.h { left: 0; right: 0; height: 1px; }
+.crop-guide.v { top: 0; bottom: 0; width: 1px; }
 #flat-canvas.pickable { cursor: pointer; }
 
 .bg-ctl { display: grid; gap: 0.4rem; }
