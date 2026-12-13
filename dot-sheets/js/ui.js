@@ -28,7 +28,7 @@
     // The kits this site's owner has: three Mini Express pads and three full-size kits.
     owned: ['snow-day', 'in-full-bloom', 'paws-and-purrs', 'the-north-pole', 'into-the-deep', 'brunch-in-bloom'],
     off: {}, custom: [],
-    kitsVersion: 3,
+    kitsVersion: 4,
   };
   const S = JSON.parse(JSON.stringify(DEFAULTS));
   let returning = false;
@@ -40,11 +40,13 @@
       else if (k in S) S[k] = saved[k];
       else if (PER_FORMAT.includes(k) && !saved.full) S.full[k] = saved[k]; // saved before the mini format
     }
-    // Version 1 defaulted to Landscapes. A list still exactly that was never really chosen, so it
-    // moves to the new default.
-    // Version 2 defaulted to the three Mini Express pads. Same rule: an untouched default moves on.
-    const untouched = { 1: ['landscapes'], 2: ['snow-day', 'in-full-bloom', 'paws-and-purrs'] }[saved.kitsVersion || 1];
-    if (untouched && JSON.stringify(saved.owned) === JSON.stringify(untouched)) S.owned = DEFAULTS.owned.slice();
+    // A saved list still exactly an old default, in any order, was never really chosen, so it moves
+    // to the new default. Version 1 defaulted to Landscapes, version 2 to the three Mini Express
+    // pads. Version 3 compared in order, so a reordered version 2 list got stuck: retry those too.
+    const MINIS = ['snow-day', 'in-full-bloom', 'paws-and-purrs'];
+    const untouched = { 1: ['landscapes'], 2: MINIS, 3: MINIS }[saved.kitsVersion || 1];
+    const sameKits = (a, b) => Array.isArray(a) && a.length === b.length && b.every(id => a.includes(id));
+    if (untouched && sameKits(saved.owned, untouched)) S.owned = DEFAULTS.owned.slice();
     S.kitsVersion = DEFAULTS.kitsVersion;
   } catch (e) { /* private mode or bad JSON: defaults */ }
   S.view = 'print';
