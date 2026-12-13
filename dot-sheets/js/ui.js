@@ -319,20 +319,37 @@
     return [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * s.width,
       Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) * s.height];
   };
+  // Guide lines through the pointer, across the whole picture.
+  const guideH = $('crop-guide-h'), guideV = $('crop-guide-v');
+  const showGuides = e => {
+    if (!cur().src) return;
+    const r = srcCv.getBoundingClientRect();
+    guideV.style.left = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 100 + '%';
+    guideH.style.top = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) * 100 + '%';
+    guideH.hidden = guideV.hidden = false;
+  };
+  const hideGuides = () => { guideH.hidden = guideV.hidden = true; };
+  wrap.addEventListener('pointerleave', () => { if (!drag) hideGuides(); });
+  wrap.addEventListener('pointercancel', hideGuides);
   let cropBefore = null;
   wrap.addEventListener('pointerdown', e => {
     if (!cur().src) return;
+    showGuides(e);
     drag = toSrc(e);
     cropBefore = JSON.stringify(cur().crop);
     wrap.setPointerCapture(e.pointerId);
   });
   wrap.addEventListener('pointermove', e => {
+    showGuides(e);
     if (!drag) return;
     const [x, y] = toSrc(e);
     cur().crop = { x: Math.min(x, drag[0]), y: Math.min(y, drag[1]), w: Math.abs(x - drag[0]), h: Math.abs(y - drag[1]) };
     showCrop();
   });
-  wrap.addEventListener('pointerup', () => {
+  wrap.addEventListener('pointerup', e => {
+    // A finger has nothing to hover with, and a mouse released outside the picture has left it.
+    const r = wrap.getBoundingClientRect();
+    if (e.pointerType !== 'mouse' || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) hideGuides();
     if (!drag) return;
     drag = null;
     const sl = cur();
