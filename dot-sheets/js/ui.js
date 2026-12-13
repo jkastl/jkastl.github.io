@@ -25,9 +25,10 @@
     mode: 'dots', paperSize: 'letter', orientation: 'auto',
     printer: 'mono', ink: '#3c3c3c', margin: '12.7', title: '', guides: false, rings: false, footer: true,
     view: 'print',
-    // The kits this site's owner has: three Mini Express pads.
-    owned: ['snow-day', 'in-full-bloom', 'paws-and-purrs'], off: {}, custom: [],
-    kitsVersion: 2,
+    // The kits this site's owner has: three Mini Express pads and three full-size kits.
+    owned: ['snow-day', 'in-full-bloom', 'paws-and-purrs', 'the-north-pole', 'into-the-deep', 'brunch-in-bloom'],
+    off: {}, custom: [],
+    kitsVersion: 3,
   };
   const S = JSON.parse(JSON.stringify(DEFAULTS));
   let returning = false;
@@ -41,7 +42,9 @@
     }
     // Version 1 defaulted to Landscapes. A list still exactly that was never really chosen, so it
     // moves to the new default.
-    if (!saved.kitsVersion && JSON.stringify(saved.owned) === '["landscapes"]') S.owned = DEFAULTS.owned.slice();
+    // Version 2 defaulted to the three Mini Express pads. Same rule: an untouched default moves on.
+    const untouched = { 1: ['landscapes'], 2: ['snow-day', 'in-full-bloom', 'paws-and-purrs'] }[saved.kitsVersion || 1];
+    if (untouched && JSON.stringify(saved.owned) === JSON.stringify(untouched)) S.owned = DEFAULTS.owned.slice();
     S.kitsVersion = DEFAULTS.kitsVersion;
   } catch (e) { /* private mode or bad JSON: defaults */ }
   S.view = 'print';
