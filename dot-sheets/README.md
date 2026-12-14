@@ -57,7 +57,9 @@ Then:
 
    Then the **key** can be edited: click a swatch for any color, swap in another marker, or merge
    two letters into one. Letters default to the kits' **B D F G H V X Z** (shapes that stay
-   distinct printed tiny and pale), or plain A B C.
+   distinct printed tiny and pale), or plain A B C. Under each color's name the printed key
+   names the kit the marker came from, so it's easy to find in the box (not for your own added
+   markers, or with **Match the picture**).
 3. **Page.** **Dot by letter** is the kit style. **Color by letter** is an outlined
    paint-by-number page with one letter per shape, for regular markers or pencils. Paper size,
    orientation, dot size, margin, letter shade, a title, faint shape outlines and dot-size rings
@@ -129,7 +131,7 @@ finds each region's pole of inaccessibility for color-by-letter labels, and trac
 boundaries once each into smoothed Bézier outlines.
 
 `sheet.js` draws the page as an SVG string in millimetres: the key row at the top (circle, letter,
-color name), the picture, and the footer ruler. `edit.js` applies key edits (recolor, merge) and
+color name, kit), the picture, and the footer ruler. `edit.js` applies key edits (recolor, merge) and
 re-labels regions. `palettes.js` holds the kit colors. `ui.js` runs the pipeline. The two heavy
 steps run in a Web Worker (`worker.js`) when the page is served over http, and on the page's own
 thread when opened from `file://`.
