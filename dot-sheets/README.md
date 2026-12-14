@@ -54,9 +54,9 @@ Then:
      Full Bloom, Paws and Purrs, The North Pole, Into the Deep and Brunch in Bloom are ticked by
      default. The page
      uses the best few of their colors for this picture, or all of them. Click a color dot to drop
-     one marker (dried out, lost), or add any other marker by color and name. **Download my
-     colors (CSV)** saves every marker in use (kit, color name, hex, R, G, B, and whether the
-     color is an estimate), one row per marker.
+     one marker (dried out, lost), or add any other marker by color and name. **Copy my colors**
+     puts every marker in use on the clipboard, one row per marker (kit, color name, hex, R, G, B,
+     and whether the color is an estimate), tab-separated so it pastes into a spreadsheet as columns.
    - **Match the picture**: the colors that suit the picture best, whatever you own. The key
      suggests your closest marker for each.
 
