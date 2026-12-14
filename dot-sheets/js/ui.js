@@ -18,7 +18,8 @@
   const PER_FORMAT = ['colors', 'dotSize', 'letters'];
   const DEFAULTS = {
     format: 'full',
-    full: { colors: 8, dotSize: 'medium', letters: 'flowart' },
+    // Full pages start at the most colors: each picture still uses only as many as it needs.
+    full: { colors: 16, dotSize: 'medium', letters: 'flowart' },
     mini: { colors: 5, dotSize: 'fine', letters: 'mini' },
     detail: 35, boost: 45, darkness: 50, texture: 50, lines: 50, paper: false, background: 'keep', bgColor: 'auto', bgZoom: true,
     source: 'markers', choose: 'best',
@@ -28,7 +29,7 @@
     // The kits this site's owner has: three Mini Express pads and three full-size kits.
     owned: ['snow-day', 'in-full-bloom', 'paws-and-purrs', 'the-north-pole', 'into-the-deep', 'brunch-in-bloom'],
     off: {}, custom: [],
-    kitsVersion: 4,
+    kitsVersion: 5,
   };
   const S = JSON.parse(JSON.stringify(DEFAULTS));
   let returning = false;
@@ -47,6 +48,8 @@
     const untouched = { 1: ['landscapes'], 2: MINIS, 3: MINIS }[saved.kitsVersion || 1];
     const sameKits = (a, b) => Array.isArray(a) && a.length === b.length && b.every(id => a.includes(id));
     if (untouched && sameKits(saved.owned, untouched)) S.owned = DEFAULTS.owned.slice();
+    // Before version 5 a full page defaulted to 8 colors. Still 8, it was never really chosen.
+    if ((saved.kitsVersion || 1) < 5 && S.full.colors === 8) S.full.colors = DEFAULTS.full.colors;
     S.kitsVersion = DEFAULTS.kitsVersion;
   } catch (e) { /* private mode or bad JSON: defaults */ }
   S.view = 'print';
@@ -1052,23 +1055,41 @@
     S.custom.forEach(c => { if (!c.off) rows.push({ kit: 'Other markers', name: c.name || 'Custom', hex: c.hex, est: false }); });
     return rows;
   }
-  const csvCell = v => {
-    let t = String(v);
+  // Tab-separated, so it pastes into a spreadsheet as columns and still reads as plain text.
+  const tsvCell = v => {
+    let t = String(v).replace(/[\t\r\n]+/g, ' ');
     if (typeof v === 'string' && /^[=+\-@]/.test(t)) t = "'" + t; // a spreadsheet would run it as a formula
-    return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+    return t;
   };
-  function colorsCsv(rows) {
-    const lines = [['Kit', 'Color', 'Hex', 'R', 'G', 'B', 'Estimated'].join(',')];
+  function colorsText(rows) {
+    const lines = [['Kit', 'Color', 'Hex', 'R', 'G', 'B', 'Estimated'].join('\t')];
     for (const r of rows) {
       const [R, G, B] = DC.hexToRgb(r.hex).map(Math.round);
-      lines.push([r.kit, r.name, r.hex, R, G, B, r.est ? 'yes' : ''].map(csvCell).join(','));
+      lines.push([r.kit, r.name, r.hex, R, G, B, r.est ? 'yes' : ''].map(tsvCell).join('\t'));
     }
-    return lines.join('\r\n') + '\r\n';
+    return lines.join('\n') + '\n';
   }
-  $('export-colors').addEventListener('click', () => {
-    const rows = myColors();
-    $('export-colors-note').textContent = rows.length ? `${rows.length} color${rows.length === 1 ? '' : 's'}` : 'Tick a kit or add a marker first.';
-    if (rows.length) download(new Blob([colorsCsv(rows)], { type: 'text/csv' }), 'dot-sheets-my-colors.csv');
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      // No async clipboard (e.g. opened from file:// or an older browser): the old way.
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.append(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { /* ok stays false */ }
+      ta.remove();
+      return ok;
+    }
+  }
+  $('export-colors').addEventListener('click', async () => {
+    const rows = myColors(), note = $('export-colors-note');
+    if (!rows.length) { note.textContent = 'Tick a kit or add a marker first.'; return; }
+    const n = `${rows.length} color${rows.length === 1 ? '' : 's'}`;
+    note.textContent = (await copyText(colorsText(rows))) ? `Copied ${n}` : 'Couldn’t reach the clipboard here.';
   });
   $('print').addEventListener('click', () => window.print());
   $('dl-svg').addEventListener('click', () => {

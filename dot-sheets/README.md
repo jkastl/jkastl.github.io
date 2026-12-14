@@ -15,8 +15,8 @@ leaves the computer.
 
 Two formats:
 
-- **Full page**: one picture on an 8½ × 11 in page, 8 colors and the letters B D F G H V X Z,
-  like the full-size kits.
+- **Full page**: one picture on an 8½ × 11 in page, up to 16 colors (the most; each picture uses
+  only as many as it needs) and the kits' letters B D F G H V X Z, then K M N P R S T W.
 - **4 minis per sheet**: four 4¼ × 5½ in pages on one Letter sheet with cut marks, like FlowArt
   Mini pads: 5 colors, the letters F G H X Z, finer dots. Each mini can hold its own picture, or
   use one picture on all four. A wide picture's mini is turned sideways so it fills its quarter.
@@ -54,9 +54,9 @@ Then:
      Full Bloom, Paws and Purrs, The North Pole, Into the Deep and Brunch in Bloom are ticked by
      default. The page
      uses the best few of their colors for this picture, or all of them. Click a color dot to drop
-     one marker (dried out, lost), or add any other marker by color and name. **Download my
-     colors (CSV)** saves every marker in use (kit, color name, hex, R, G, B, and whether the
-     color is an estimate), one row per marker.
+     one marker (dried out, lost), or add any other marker by color and name. **Copy my colors**
+     puts every marker in use on the clipboard, one row per marker (kit, color name, hex, R, G, B,
+     and whether the color is an estimate), tab-separated so it pastes into a spreadsheet as columns.
    - **Match the picture**: the colors that suit the picture best, whatever you own. The key
      suggests your closest marker for each.
 
