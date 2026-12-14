@@ -221,3 +221,21 @@ test('mini sheet: a landscape page is rotated into its cell, empty cells are ski
     assert.ok(g.image.x >= g.content.x - 1e-9 && g.image.x + g.image.w <= g.page.w - 6 + 1e-9);
   }
 });
+
+test('build: the key names each marker\'s kit when the geometry leaves room for it', () => {
+  const key = [{ letter: 'B', hex: '#ff0000', name: 'Red', set: 'Brunch in Bloom' }, { letter: 'D', hex: '#0000ff', name: 'Blue' }];
+  const page = keySets => DotSheet.build({
+    geometry: DotSheet.geometry({ paper: 'letter', aspect: 0.8, keyCount: 2, title: true, footer: true, keySets }),
+    mode: 'dots', view: 'print', printer: 'mono', key, dots: [], sizes: [1.2],
+  });
+  assert.ok(page(true).includes('>Brunch in Bloom</text>'));
+  assert.ok(!page(false).includes('Brunch in Bloom'), 'no room reserved, no kit line');
+  // The kit line gets its own room: the picture starts lower, full pages and minis alike.
+  for (const compact of [false, true]) {
+    const base = compact
+      ? { size: DotSheet.MINI, margins: DotSheet.miniMargins(0, false, 12.7), compact, aspect: 0.8, keyCount: 5, title: true }
+      : { paper: 'letter', aspect: 0.8, keyCount: 8, title: true, footer: true };
+    const without = DotSheet.geometry(base), withSets = DotSheet.geometry(Object.assign({ keySets: true }, base));
+    assert.ok(withSets.image.y >= without.image.y && withSets.head.keyRow > without.head.keyRow);
+  }
+});

@@ -25,8 +25,8 @@
 
   // Header sizes (mm). A mini (quarter-sheet) page uses the compact set.
   const HEAD = {
-    full: { keyRow: 15, title: 9, minCell: 22, circle: 3, letter: 4.6, name: 2.4, titleFont: 5.6, hint: 2.6 },
-    compact: { keyRow: 10.5, title: 6.5, minCell: 15, circle: 2.3, letter: 3.6, name: 1.9, titleFont: 4, hint: 2 },
+    full: { keyRow: 15, title: 9, minCell: 22, circle: 3, letter: 4.6, name: 2.4, set: 1.9, setRow: 1.5, titleFont: 5.6, hint: 2.6 },
+    compact: { keyRow: 10.5, title: 6.5, minCell: 15, circle: 2.3, letter: 3.6, name: 1.9, set: 1.55, setRow: 2, titleFont: 4, hint: 2 },
   };
   const FOOT_H = 6;     // mm for the footer (ruler + credit)
   const GAP = 4;        // mm between blocks
@@ -65,7 +65,9 @@
     }
     const m = o.margin == null ? 12.7 : o.margin;
     const mg = o.margins || { t: m, r: m, b: m, l: m };
-    const H = o.compact ? HEAD.compact : HEAD.full;
+    // keySets: the key names the kit each marker came from, on a line of its own under its name.
+    const H0 = o.compact ? HEAD.compact : HEAD.full;
+    const H = o.keySets ? Object.assign({}, H0, { keyRow: H0.keyRow + H0.setRow, sets: true }) : H0;
     const cw = pw - mg.l - mg.r;
     const kg = keyGrid(Math.max(1, o.keyCount || 1), cw, H.minCell);
     let y = mg.t;
@@ -136,10 +138,17 @@
         ? `<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${circleR}" fill="${k.hex}" stroke="#555" stroke-width="0.2"/>`
         : `<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${circleR}" fill="none" stroke="#555" stroke-width="0.3"/>`);
       out.push(`<text x="${r2(cx + circleR * 1.4)}" y="${r2(cy)}" dy="0.36em" font-size="${H.letter}" font-weight="700" fill="#333">${esc(k.letter)}</text>`);
+      const fit = (s, size) => {
+        const maxChars = Math.max(6, Math.floor(cell / (size * 0.56)));
+        return s.length > maxChars ? s.slice(0, maxChars - 1) + '…' : s;
+      };
+      const nameY = cy + circleR + H.name * 1.5;
       if (k.name) {
-        const maxChars = Math.max(6, Math.floor(cell / (H.name * 0.56)));
-        const name = k.name.length > maxChars ? k.name.slice(0, maxChars - 1) + '…' : k.name;
-        out.push(`<text x="${r2(cx + circleR * 0.7)}" y="${r2(cy + circleR + H.name * 1.5)}" text-anchor="middle" font-size="${H.name}" fill="#444">${esc(name)}</text>`);
+        out.push(`<text x="${r2(cx + circleR * 0.7)}" y="${r2(nameY)}" text-anchor="middle" font-size="${H.name}" fill="#444">${esc(fit(k.name, H.name))}</text>`);
+      }
+      // The kit the marker came from, to help find it in the box. Only when the geometry left room.
+      if (k.set && H.sets) {
+        out.push(`<text x="${r2(cx + circleR * 0.7)}" y="${r2(nameY + H.set * 1.3)}" text-anchor="middle" font-size="${H.set}" fill="#777">${esc(fit(k.set, H.set))}</text>`);
       }
     });
     return out.join('');
@@ -162,7 +171,7 @@
   /* Build the page.
    * o: {
    *   geometry,                 // from geometry()
-   *   key: [{letter, hex, name, ink}] indexed by palette index (null for paper / unused)
+   *   key: [{letter, hex, name, set, ink}] indexed by palette index (null for paper / unused)
    *   mode: 'dots' | 'fill', view: 'print' | 'finished', printer: 'color' | 'mono'
    *   dots: [{x, y, s, c}], sizes: [r mm...]     (mode 'dots')
    *   labels: [{x, y, size, c}]                   (mode 'fill', and 'dots' never)

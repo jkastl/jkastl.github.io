@@ -739,18 +739,20 @@
 
   function geometryFor(i, aspect, keyCount) {
     const title = !!S.title.trim();
+    // Room under each key entry for its kit's name, when the colors come from kits.
+    const keySets = S.source === 'markers' && pool().some(m => !m.id.startsWith('custom:'));
     if (mini()) {
       // A wide picture gets a sideways mini page rather than a thin strip across a tall one.
       const wide = aspect > 1.15;
       const M = DotSheet.MINI;
       return DotSheet.geometry({
         size: wide ? { w: M.h, h: M.w } : M, margins: DotSheet.miniMargins(i, wide, +S.margin), compact: true,
-        aspect, keyCount, title, footer: false,
+        aspect, keyCount, title, footer: false, keySets,
       });
     }
     return DotSheet.geometry({
       paper: S.paperSize, orientation: S.orientation, margin: +S.margin,
-      aspect, keyCount, title, footer: S.footer,
+      aspect, keyCount, title, footer: S.footer, keySets,
     });
   }
 
@@ -850,7 +852,9 @@
           sub = `closest: ${mk.name} (${mk.set})${near.dE > 12 ? ', not close' : ''}`;
         }
       }
-      return { letter, hex: c.hex, name, sub, ink: DC.inkOn(c.hex), key: c.key, L: c.lab[0] };
+      // The kit a marker came from, for the printed key. Your own markers have no kit to look in.
+      const set = m && !m.id.startsWith('custom:') ? m.set : null;
+      return { letter, hex: c.hex, name, sub, set, ink: DC.inkOn(c.hex), key: c.key, L: c.lab[0] };
     });
     return distinctNames(entries);
   }
