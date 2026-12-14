@@ -4,7 +4,8 @@
  *   DotSimplify.simplify({width, height, data: RGBA}, opts) -> seg
  *
  * opts: maxSide (480), colors (8, 2..16 inks, paper not counted, outline color included),
- * detail (0.35, 0 poster .. 1 detailed), boost (0.45, caricature punch), texture (0, 0 off .. 1:
+ * detail (0.35, 0 poster .. 1 detailed), boost (0.45, caricature punch), darkness (0.5: as is, 0
+ * lifts dark and middle tones .. 1 deepens them), texture (0, 0 off .. 1:
  * fine texture such as grass, leaf litter or fur flattened to its average color), lines (0.5,
  * 0 = off: dark cartoon outlines around features), featurePx (6: dot + gap in working pixels; nothing
  * thinner survives), paper (false: every area gets a marker; true: very light neutral areas stay
@@ -136,6 +137,23 @@
         if (y + r + 1 < h) s += tmp[(y + r + 1) * w + x];
         if (y - r >= 0) s -= tmp[(y - r) * w + x];
       }
+    }
+  }
+
+  /* Darkness: 0.5 leaves the picture as it is. Lower lifts the dark and middle tones (gamma on
+   * lightness, white and black stay put), so near-black areas such as dark fur stop merging into
+   * one black and come apart from the truly black parts; higher pushes them darker. */
+  // The lightness exponent for a darkness setting: 0.5 -> 1 (as is), 0 -> ~0.4, 1 -> ~2.5.
+  const darkGamma = d => Math.pow(2, (d - 0.5) * 2.6);
+  function toneLab(lab, n, darkness) {
+    if (Math.abs(darkness - 0.5) < 1e-6) return;
+    const g = darkGamma(darkness);
+    for (let p = 0; p < n; p++) {
+      const o = p * 3, l = clamp(lab[o], 0, 100);
+      const l2 = 100 * Math.pow(l / 100, g);
+      // Keep the color's saturation relative to its lightness about the same.
+      const k = l > 1 ? Math.min(1.6, Math.pow(l2 / l, 0.35)) : 1;
+      lab[o] = l2; lab[o + 1] *= k; lab[o + 2] *= k;
     }
   }
 
@@ -485,7 +503,10 @@
   // black or white). Before matching, stretch the image's lightness range onto the pool's and lift
   // its chroma toward the pool's, so light things go to the lightest markers, dark things to the
   // darkest, and a pale blue sky reads as blue. Returns f(L, a, b, out) writing into out[0..2].
-  function fitToPool(samp, m, labs) {
+  function fitToPool(samp, m, labs, darkness) {
+    // Darkness acts here in pool mode: the fit stretches the picture's darkest tones onto the
+    // darkest marker, which would undo a lightness curve applied before it.
+    const g = darkGamma(darkness == null ? 0.5 : darkness);
     const Ls = [], Cs = [];
     for (let i = 0; i < m; i++) { Ls.push(samp[i * 3]); Cs.push(Math.hypot(samp[i * 3 + 1], samp[i * 3 + 2])); }
     Ls.sort((x, y) => x - y); Cs.sort((x, y) => x - y);
@@ -496,7 +517,8 @@
     const span = iL1 - iL0 > 5 ? iL1 - iL0 : 0;
     const kC = clamp(0.8 * pCm / iC, 1, 2.2);
     return function (L, a, b, out) {
-      const t = span ? clamp((L - iL0) / span, 0, 1) : 0.5;
+      let t = span ? clamp((L - iL0) / span, 0, 1) : 0.5;
+      if (g !== 1) t = Math.pow(t, g);
       out[0] = L + 0.75 * (pL0 + t * (pL1 - pL0) - L);
       out[1] = a * kC; out[2] = b * kC;
       return out;
@@ -1387,6 +1409,7 @@
     const colors = clamp(Math.round(opts.colors == null ? 8 : +opts.colors) || 8, 2, 16);
     const detail = clamp(opts.detail == null ? 0.35 : +opts.detail, 0, 1);
     const boost = clamp(opts.boost == null ? 0.45 : +opts.boost, 0, 1);
+    const darkness = clamp(opts.darkness == null ? 0.5 : +opts.darkness, 0, 1);
     const lines = clamp(opts.lines == null ? 0.5 : +opts.lines || 0, 0, 1);
     let fp = clamp(opts.featurePx == null ? 6 : +opts.featurePx || 6, 1, 64);
     const texture = clamp(opts.texture == null ? 0 : +opts.texture || 0, 0, 1);
@@ -1407,6 +1430,8 @@
       let lab = rgbToLabArray(ds.rgb, n);
       // 1. Caricature punch.
       boostLab(lab, w, h, boost);
+      // 1b. Darkness: a lightness curve after the punch, so its auto-levels can't undo it.
+      if (!pool) toneLab(lab, n, darkness);
       // 2. Flatten fine texture (grass, leaves, fur), then edge-preserving flattening. Scale with
       //    the working size so detail means the same at any size.
       const sizeK = Math.max(w, h) / 480;
@@ -1552,7 +1577,7 @@
       }
       let darkest = -1;
       if (lines > 0) cand.forEach((c, i) => { if (!c.paper && (darkest < 0 || c.lab[0] < cand[darkest].lab[0])) darkest = i; });
-      const fit = fitToPool(samp, m, cand.map(c => c.lab)), tl = [0, 0, 0];
+      const fit = fitToPool(samp, m, cand.map(c => c.lab), darkness), tl = [0, 0, 0];
       const fsamp = new Float64Array(m * 3);
       for (let i = 0; i < m; i++) {
         fit(samp[i * 3], samp[i * 3 + 1], samp[i * 3 + 2], tl);

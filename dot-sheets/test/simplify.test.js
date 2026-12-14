@@ -528,3 +528,50 @@ test('subjectMask: a lawn under the subject is background, not part of it', () =
   for (const [u, v] of [[0.08, 0.6], [0.92, 0.6], [0.1, 0.95], [0.9, 0.95], [0.5, 0.42]]) assert.equal(at(u, v), 0, `lawn at ${u},${v}`);
   for (const [u, v] of [[0.5, 0.75], [0.5, 0.95], [0.42, 0.62]]) assert.equal(at(u, v), 1, `pet at ${u},${v}`);
 });
+
+// A dark animal on a light ground: black fur with near-black patches, and a tan muzzle.
+function darkCoat(w = 120, h = 120, seed = 3) {
+  const rand = DC.rng(seed);
+  return makeImg(w, h, (x, y) => {
+    const u = x / w, v = y / h;
+    let c = [200, 210, 205];
+    if (Math.hypot(u - 0.5, v - 0.5) < 0.4) {
+      c = [12, 12, 14];
+      if (Math.hypot(u - 0.38, v - 0.4) < 0.1 || Math.hypot(u - 0.62, v - 0.4) < 0.1) c = [40, 38, 40];
+      if (Math.abs(u - 0.5) < 0.12 && v > 0.55 && v < 0.75) c = [200, 150, 100];
+    }
+    const nz = (rand() - 0.5) * 10;
+    return [c[0] + nz, c[1] + nz, c[2] + nz];
+  });
+}
+const blackShare = (seg, hex) => {
+  const tot = seg.palette.reduce((t, p) => t + p.area, 0);
+  return seg.palette.filter(p => p.hex === hex).reduce((t, p) => t + p.area, 0) / tot;
+};
+
+test('simplify: darkness 0.5 is the same as no darkness option', () => {
+  const img = darkCoat();
+  for (const pool of [null, [{ id: 'k', hex: '#020608' }, { id: 'b', hex: '#5e322a' }, { id: 't', hex: '#f2cdb4' }]]) {
+    const a = DS.simplify(img, { colors: 4, pool, seed: 7 }), b = DS.simplify(img, { colors: 4, pool, seed: 7, darkness: 0.5 });
+    assert.deepEqual(Array.from(a.index), Array.from(b.index));
+  }
+});
+
+test('simplify: lower darkness lets near-black patches leave the black marker', () => {
+  const img = darkCoat();
+  const pool = [{ id: 'k', hex: '#020608' }, { id: 'b', hex: '#5e322a' }, { id: 't', hex: '#f2cdb4' }, { id: 'g', hex: '#c8c8d4' }];
+  const at = d => blackShare(DS.simplify(img, { colors: 4, pool, lines: 0, seed: 7, darkness: d }), '#020608');
+  assert.ok(at(0) < at(0.5) - 0.02, `black ${at(0).toFixed(3)} at 0 vs ${at(0.5).toFixed(3)} at 0.5`);
+  assert.ok(at(1) >= at(0.5) - 0.005, 'higher darkness never lightens');
+});
+
+test('simplify: darkness lightens or deepens the middle tones in free mode', () => {
+  const img = darkCoat();
+  // The tan muzzle is a middle tone; white and black stay put.
+  const muzzleL = d => {
+    const seg = DS.simplify(img, { colors: 5, lines: 0, seed: 7, darkness: d });
+    return seg.palette[seg.index[Math.round(0.65 * seg.height) * seg.width + Math.round(0.5 * seg.width)]].lab[0];
+  };
+  const lo = muzzleL(0), mid = muzzleL(0.5), hi = muzzleL(1);
+  assert.ok(lo > mid + 5 && hi < mid - 5, `muzzle lightness ${lo.toFixed(1)} / ${mid.toFixed(1)} / ${hi.toFixed(1)}`);
+});

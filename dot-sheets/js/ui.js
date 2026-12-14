@@ -20,7 +20,7 @@
     format: 'full',
     full: { colors: 8, dotSize: 'medium', letters: 'flowart' },
     mini: { colors: 5, dotSize: 'fine', letters: 'mini' },
-    detail: 35, boost: 45, texture: 50, lines: 50, paper: false, background: 'keep', bgColor: 'auto', bgZoom: true,
+    detail: 35, boost: 45, darkness: 50, texture: 50, lines: 50, paper: false, background: 'keep', bgColor: 'auto', bgZoom: true,
     source: 'markers', choose: 'best',
     mode: 'dots', paperSize: 'letter', orientation: 'auto',
     printer: 'mono', ink: '#3c3c3c', margin: '12.7', title: '', guides: false, rings: false, footer: true,
@@ -54,7 +54,7 @@
   // Picture settings belong to each picture (each mini page has its own). S holds the values the
   // next new picture starts with: the last ones used, remembered between visits. Colors are kept
   // per format too, so a picture moved from a full page to a mini keeps a sensible count.
-  const PER_PICTURE = ['detail', 'colors', 'boost', 'texture', 'lines', 'paper', 'background', 'bgColor', 'bgZoom'];
+  const PER_PICTURE = ['detail', 'colors', 'boost', 'darkness', 'texture', 'lines', 'paper', 'background', 'bgColor', 'bgZoom'];
   const picTemplate = () => {
     const o = {};
     for (const k of PER_PICTURE) o[k] = k === 'colors' ? { full: S.full.colors, mini: S.mini.colors } : S[k];
@@ -434,6 +434,8 @@
     detail: v => (v < 25 ? 'Poster' : v < 50 ? 'Bold' : v < 75 ? 'Balanced' : 'Detailed'),
     colors: v => v,
     boost: v => (v < 15 ? 'True to photo' : v < 50 ? 'Some' : v < 80 ? 'Lots' : 'Wild'),
+    // Below the middle, near-black areas lighten and come apart into dark colors instead of one black.
+    darkness: v => (v < 20 ? 'Much lighter' : v < 45 ? 'Lighter' : v <= 55 ? 'As is' : v < 80 ? 'Darker' : 'Much darker'),
     texture: v => (v === 0 ? 'Off' : v < 35 ? 'A little' : v < 70 ? 'Some' : 'Lots'),
     lines: v => (v === 0 ? 'None' : v < 35 ? 'Few' : v < 70 ? 'Bold' : 'Lots'),
   };
@@ -464,6 +466,7 @@
   bindRange('detail', 'simplify');
   bindRange('colors', 'simplify');
   bindRange('boost', 'simplify');
+  bindRange('darkness', 'simplify');
   bindRange('texture', 'simplify');
   bindRange('lines', 'simplify');
 
@@ -699,7 +702,7 @@
         img: srcPixels(sl),
         opts: {
           maxSide: MAX_SIDE, colors: picOf(sl, 'colors'), detail: picOf(sl, 'detail') / 100,
-          boost: picOf(sl, 'boost') / 100, texture: picOf(sl, 'texture') / 100, lines: picOf(sl, 'lines') / 100,
+          boost: picOf(sl, 'boost') / 100, darkness: (picOf(sl, 'darkness') ?? 50) / 100, texture: picOf(sl, 'texture') / 100, lines: picOf(sl, 'lines') / 100,
           featurePx: featurePx(sl, i), zoom: picOf(sl, 'bgZoom'),
           featurePxByAspect: picOf(sl, 'background') === 'remove' && picOf(sl, 'bgZoom') ? featurePxTable(i, picOf(sl, 'colors')) : null,
           paper: picOf(sl, 'paper'), pool: p ? p.map(({ id, hex }) => ({ id, hex })) : null,
@@ -1035,6 +1038,38 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
   const suffix = () => (S.view === 'print' ? '' : '-finished');
+
+  // ---------- my colors as a list ----------
+  // Every marker in the ticked kits (skipped ones left out) and every added marker that's on, one
+  // row each, as RGB. Unlike the pool, a marker two kits share is listed twice: it's two markers.
+  function myColors() {
+    const rows = [];
+    for (const set of PAL.SETS) {
+      if (!S.owned.includes(set.id)) continue;
+      const off = S.off[set.id] || [];
+      set.colors.forEach((c, i) => { if (!off.includes(i)) rows.push({ kit: set.name, name: c.name, hex: c.hex, est: !!c.est }); });
+    }
+    S.custom.forEach(c => { if (!c.off) rows.push({ kit: 'Other markers', name: c.name || 'Custom', hex: c.hex, est: false }); });
+    return rows;
+  }
+  const csvCell = v => {
+    let t = String(v);
+    if (typeof v === 'string' && /^[=+\-@]/.test(t)) t = "'" + t; // a spreadsheet would run it as a formula
+    return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  };
+  function colorsCsv(rows) {
+    const lines = [['Kit', 'Color', 'Hex', 'R', 'G', 'B', 'Estimated'].join(',')];
+    for (const r of rows) {
+      const [R, G, B] = DC.hexToRgb(r.hex).map(Math.round);
+      lines.push([r.kit, r.name, r.hex, R, G, B, r.est ? 'yes' : ''].map(csvCell).join(','));
+    }
+    return lines.join('\r\n') + '\r\n';
+  }
+  $('export-colors').addEventListener('click', () => {
+    const rows = myColors();
+    $('export-colors-note').textContent = rows.length ? `${rows.length} color${rows.length === 1 ? '' : 's'}` : 'Tick a kit or add a marker first.';
+    if (rows.length) download(new Blob([colorsCsv(rows)], { type: 'text/csv' }), 'dot-sheets-my-colors.csv');
+  });
   $('print').addEventListener('click', () => window.print());
   $('dl-svg').addEventListener('click', () => {
     download(new Blob([svgShown], { type: 'image/svg+xml' }), fileBase() + suffix() + '.svg');

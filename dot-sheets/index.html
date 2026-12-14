@@ -85,6 +85,8 @@
             <input type="range" id="colors" min="2" max="16" value="8" step="1"></div>
           <div class="ctl"><label for="boost">Cartoon punch</label> <output id="boost-out" for="boost"></output>
             <input type="range" id="boost" min="0" max="100" value="45" step="5"></div>
+          <div class="ctl"><label for="darkness">Darkness</label> <output id="darkness-out" for="darkness"></output>
+            <input type="range" id="darkness" min="0" max="100" value="50" step="5"></div>
           <div class="ctl"><label for="texture">Smooth textures</label> <output id="texture-out" for="texture"></output>
             <input type="range" id="texture" min="0" max="100" value="50" step="5"></div>
           <div class="ctl"><label for="lines">Outlines</label> <output id="lines-out" for="lines"></output>
@@ -131,6 +133,10 @@
                 <input type="text" id="custom-name" placeholder="Name, e.g. Crayola Teal" maxlength="32" aria-label="New marker name">
                 <button type="button" class="btn mini" id="custom-add">Add</button>
               </div>
+            </div>
+            <div class="export-colors">
+              <button type="button" class="btn mini" id="export-colors">Download my colors (CSV)</button>
+              <span class="lbl" id="export-colors-note"></span>
             </div>
           </details>
           <div class="seg" role="group" aria-label="How many of your markers to use" id="choose">

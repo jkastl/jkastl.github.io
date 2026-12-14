@@ -28,7 +28,10 @@ Then:
 1. **Picture.** Upload, drop, or paste a picture (or try one of the three painted samples), and
    drag on the thumbnail to crop. The picture gets cut down to a few flat, bold shapes, like a
    cartoon of it. **Detail** runs from a poster of a few big shapes to a busier page. **Colors** caps
-   the number of letters, **Cartoon punch** pushes saturation and contrast first, **Smooth
+   the number of letters, **Cartoon punch** pushes saturation and contrast first, **Darkness**
+   moves the dark and middle tones lighter or darker (white and black stay put): turn it down when
+   near-black areas such as a dark dog's coat all merge into one black and the face disappears,
+   and they come apart into your other dark markers, **Smooth
    textures** flattens fine, busy texture (blades of grass, leaf litter, gravel, fur) into flat
    color while keeping the big edges, and **Outlines** draws eyes, noses and edges as a single row
    of dark dots, the way kit pages outline a pet. Every slider has − / + buttons, and once one is
@@ -51,7 +54,9 @@ Then:
      Full Bloom, Paws and Purrs, The North Pole, Into the Deep and Brunch in Bloom are ticked by
      default. The page
      uses the best few of their colors for this picture, or all of them. Click a color dot to drop
-     one marker (dried out, lost), or add any other marker by color and name.
+     one marker (dried out, lost), or add any other marker by color and name. **Download my
+     colors (CSV)** saves every marker in use (kit, color name, hex, R, G, B, and whether the
+     color is an estimate), one row per marker.
    - **Match the picture**: the colors that suit the picture best, whatever you own. The key
      suggests your closest marker for each.
 
